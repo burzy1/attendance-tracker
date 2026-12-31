@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+MIN_EXAM_PERCENTAGE = 75.0
+
 
 @dataclass(frozen=True)
 class AttendanceRecord:
@@ -31,5 +33,5 @@ def attendance_percentage(record: AttendanceRecord) -> float:
 
 
 def can_sit_exam(record: AttendanceRecord) -> bool:
-    """Return True if the student meets the minimum 75% attendance requirement."""
-    return attendance_percentage(record) >= 75.0
+    """Return True if the student meets the minimum attendance requirement."""
+    return attendance_percentage(record) >= MIN_EXAM_PERCENTAGE
