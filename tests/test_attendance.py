@@ -1,11 +1,14 @@
 """Tests for the attendance tracker module."""
 
+import json
+
 import pytest
 
 from attendance import (
     AttendanceRecord,
     attendance_percentage,
     can_sit_exam,
+    save_records_json,
 )
 
 
@@ -67,3 +70,23 @@ def test_invalid_empty_student_id_raises_value_error() -> None:
     record = AttendanceRecord(student_id="   ", held=5, attended=3)
     with pytest.raises(ValueError, match="student_id"):
         attendance_percentage(record)
+
+def test_save_records_json_uses_injected_writer() -> None:
+    written: list[str] = []
+
+    def fake_writer(text: str) -> None:
+        written.append(text)
+
+    records = [
+        AttendanceRecord(student_id="S1", held=10, attended=8),
+        AttendanceRecord(student_id="S2", held=10, attended=7),
+    ]
+    save_records_json(records, fake_writer)
+
+    assert len(written) == 1
+    data = json.loads(written[0])
+    assert data[0]["student_id"] == "S1"
+    assert data[0]["percentage"] == 80.0
+    assert data[0]["can_sit_exam"] is True
+    assert data[1]["student_id"] == "S2"
+    assert data[1]["can_sit_exam"] is False

@@ -1,5 +1,7 @@
 """Core attendance tracking module."""
 
+import json
+from collections.abc import Callable
 from dataclasses import dataclass
 
 MIN_EXAM_PERCENTAGE = 75.0
@@ -35,3 +37,21 @@ def attendance_percentage(record: AttendanceRecord) -> float:
 def can_sit_exam(record: AttendanceRecord) -> bool:
     """Return True if the student meets the minimum attendance requirement."""
     return attendance_percentage(record) >= MIN_EXAM_PERCENTAGE
+
+
+def save_records_json(
+    records: list[AttendanceRecord],
+    writer: Callable[[str], None],
+) -> None:
+    """Serialize validated attendance records as JSON and pass text to writer."""
+    payload = [
+        {
+            "student_id": r.student_id,
+            "held": r.held,
+            "attended": r.attended,
+            "percentage": attendance_percentage(r),
+            "can_sit_exam": can_sit_exam(r),
+        }
+        for r in records
+    ]
+    writer(json.dumps(payload, indent=2))
